@@ -26,3 +26,19 @@
 - 上次初始化提交 8e2eea9 已核实，main 干净。用户提出跨项目复用和现成库知识补充。AI 新建 docs/TEACHING-TEMPLATE.md，追加本日志。没有修改旧项目或全局指令。
 - 经 ssh vlab 用 pwd、git status -sb、git branch -avv、git log、git diff、cat 核对进度。用 head、sed、grep 只读核对旧项目 protocol.hpp、protocol.cpp 和 Makefile。确认使用 nlohmann/json，长度头由项目处理。查阅 nlohmann/json、RFC 6455 和 RFC 6121。
 - 执行 git switch -c docs/teaching-template。文档验收用 grep、git diff --cached --check。提交命令为 git add -- docs/TEACHING-TEMPLATE.md docs/AI-LOG.md 和 git -c user.name=Codex -c user.email=codex@local.invalid commit，后续同样使用一次性 AI 署名。下步审查并合并模板，然后进入第一课。
+
+## 2026-12-18 · 第 1 课监听部分 · feat/server-listen · 开发 A
+
+- 上一分支文档提交 551955b 通过差异检查。执行 git switch main、git merge --no-ff docs/teaching-template，合并提交 b8fa6ac。grep 复核模板三个章节，git log --graph 和 git status -sb 确认 main 干净。执行 git switch -c feat/server-listen。
+- 用户要求开始第一课。AI 新增 src/server.cpp，调用 socket、bind、listen，只监听 127.0.0.1:18888。暂用 getchar 让内核队列可观察。新增 .gitignore 忽略 /build/，更新 README.md 复现步骤和本日志。参考 Linux listen(2)、accept(2) 手册。
+- 先用 ss -H -ltn 'sport = :18888' 确认没有旧监听。执行 mkdir src build，g++ -std=c++17 -Wall -Wextra -Wpedantic -g src/server.cpp -o build/server，编译无警告。用 LC_ALL=C timeout 10s python3 - 运行临时探针，子进程启动服务端，socket.create_connection 建立回环连接，ss 观察队列，发送回车并等待退出。未安装依赖。
+- 实测 listen_fd=3，监听行 Recv-Q 从 0 变 1，Send-Q 为 8。第二进程绑定同一地址报 Address already in use 并返回 1。首进程回车退出后监听消失。尚未实现 accept 或收发。
+- 用 git add -- .gitignore src/server.cpp README.md docs/AI-LOG.md、git diff --cached、git diff --cached --check 审查并以临时署名提交。留给用户的练习是取出一条连接、打印并关闭新 fd，处理失败。下次先读用户修改，再测试和评审，暂不合入 main。
+
+## 2026-12-18 · 第 1 课接入与关闭 · feat/server-listen · 开发 A / Leader
+
+- 核对上次提交 8cdc168。用户已在 src/server.cpp 完成 client_addr、len、accept、错误清理、打印和关闭。用户另改的 docs/TEACHING-TEMPLATE.md 保持未暂存，不并入服务端提交。
+- AI 先编译测试用户版本。接入与失败路径均正确，标准输出接管道时直到 getchar 结束才看到 conn_fd。保留接入逻辑，统一格式和 std::perror，增加 ntohs 显示客户端端口和 fflush 刷新。同步 README.md 的两客户端实验和本日志。
+- 用 g++ -std=c++17 -Wall -Wextra -Wpedantic -g src/server.cpp -o build/server 编译。以 LC_ALL=C timeout 12s python3 - 临时启动程序和两条回环连接，通过 ss -H -ltn 'sport = :18888'、/proc/<pid>/fd 与管道读取核对。首个客户端使用端口 41164，服务端在回车前打印匹配的端口和 conn_fd=4，listen_fd=3 保持有效。第二个连接入队，Recv-Q 从 0 变 1，进程仍有两个 Socket。
+- 验证端口占用返回 1。只在另一个测试子进程限制 RLIMIT_NOFILE 为 4，触发 accept 的 Too many open files，返回 1 并释放监听端。正常退出后无监听，新连接被拒绝。未改变系统配置。
+- 审查及集成步骤为 git add -- src/server.cpp README.md docs/AI-LOG.md、git diff --cached --check、git diff --cached、git commit、git diff main...HEAD、git switch main、git merge --no-ff feat/server-listen，使用临时 Codex 署名。下次核对合并与复测结果，准备开发 B 客户端练习。
