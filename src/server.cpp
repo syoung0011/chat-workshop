@@ -32,9 +32,22 @@ int main() {
     std::printf("listen_fd=%d 127.0.0.1:18888\n", listen_fd);
     std::fflush(stdout);
 
-    // 练习 1：在这里取出一条连接，打印它的 fd，退出前关闭它。
-    // 暂时用回车控制退出，便于在另一个终端观察内核的队列。
+    // 4. 从等待队列取出一条连接。len 传入缓冲区容量，返回实际地址长度。
+    sockaddr_in client_addr = {};
+    socklen_t len = sizeof(client_addr);
+    const int conn_fd = accept(listen_fd, reinterpret_cast<sockaddr*>(&client_addr), &len);
+    if (conn_fd == -1) {
+        std::perror("accept");
+        close(listen_fd);
+        return 1;
+    }
+    std::printf("conn_fd=%d client_port=%u\n", conn_fd,
+                static_cast<unsigned>(ntohs(client_addr.sin_port)));
+    std::fflush(stdout);
+
+    // 暂停以便观察。后续连接仍可排队，程序目前只调用一次 accept。
     std::getchar();
+    close(conn_fd);
     close(listen_fd);
     return 0;
 }
