@@ -26,3 +26,11 @@
 - 上次初始化提交 8e2eea9 已核实，main 干净。用户提出跨项目复用和现成库知识补充。AI 新建 docs/TEACHING-TEMPLATE.md，追加本日志。没有修改旧项目或全局指令。
 - 经 ssh vlab 用 pwd、git status -sb、git branch -avv、git log、git diff、cat 核对进度。用 head、sed、grep 只读核对旧项目 protocol.hpp、protocol.cpp 和 Makefile。确认使用 nlohmann/json，长度头由项目处理。查阅 nlohmann/json、RFC 6455 和 RFC 6121。
 - 执行 git switch -c docs/teaching-template。文档验收用 grep、git diff --cached --check。提交命令为 git add -- docs/TEACHING-TEMPLATE.md docs/AI-LOG.md 和 git -c user.name=Codex -c user.email=codex@local.invalid commit，后续同样使用一次性 AI 署名。下步审查并合并模板，然后进入第一课。
+
+## 2026-12-18 · 第 1 课监听部分 · feat/server-listen · 开发 A
+
+- 上一分支文档提交 551955b 通过差异检查。执行 git switch main、git merge --no-ff docs/teaching-template，合并提交 b8fa6ac。grep 复核模板三个章节，git log --graph 和 git status -sb 确认 main 干净。执行 git switch -c feat/server-listen。
+- 用户要求开始第一课。AI 新增 src/server.cpp，调用 socket、bind、listen，只监听 127.0.0.1:18888。暂用 getchar 让内核队列可观察。新增 .gitignore 忽略 /build/，更新 README.md 复现步骤和本日志。参考 Linux listen(2)、accept(2) 手册。
+- 先用 ss -H -ltn 'sport = :18888' 确认没有旧监听。执行 mkdir src build，g++ -std=c++17 -Wall -Wextra -Wpedantic -g src/server.cpp -o build/server，编译无警告。用 LC_ALL=C timeout 10s python3 - 运行临时探针，子进程启动服务端，socket.create_connection 建立回环连接，ss 观察队列，发送回车并等待退出。未安装依赖。
+- 实测 listen_fd=3，监听行 Recv-Q 从 0 变 1，Send-Q 为 8。第二进程绑定同一地址报 Address already in use 并返回 1。首进程回车退出后监听消失。尚未实现 accept 或收发。
+- 用 git add -- .gitignore src/server.cpp README.md docs/AI-LOG.md、git diff --cached、git diff --cached --check 审查并以临时署名提交。留给用户的练习是取出一条连接、打印并关闭新 fd，处理失败。下次先读用户修改，再测试和评审，暂不合入 main。
