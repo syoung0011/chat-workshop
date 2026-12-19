@@ -4,7 +4,7 @@
 
 ## 从这里接着学
 
-- 第 2 课的 [C++ 客户端](src/client.cpp) 已能接入 [服务端](src/server.cpp)，目前只验证建立和关闭连接。接下来由开发 B 提交分支并在 GitHub 创建合并请求，验收后再开始字节回显。
+- 已完成基于原生 TCP Socket 的单连接服务端与客户端，支持连接建立、错误处理和资源释放。下一阶段将实现字节回显，学习 send、recv 和部分读写处理。
 - 复用教学方法见 [新项目启动模板](docs/TEACHING-TEMPLATE.md)。
 - 每次换对话，先读 [项目指令](AGENTS.md)、[学习路线](docs/ROADMAP.md) 和 [最近的 AI 日志](docs/AI-LOG.md)，再检查实际所在分支和未提交的练习。
 
