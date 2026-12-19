@@ -4,9 +4,24 @@
 
 ## 从这里接着学
 
-- 第 1 课已实现阻塞式监听和单次 accept。入口为 [src/server.cpp](src/server.cpp)。下一步由开发 B 在 feat/client-connect 编写原生 C++ 客户端，替换临时 Python 探针。当前程序尚未收发聊天消息。
+- 已完成基于原生 TCP Socket 的单连接服务端与客户端，支持连接建立、错误处理和资源释放。下一阶段将实现字节回显，学习 send、recv 和部分读写处理。
 - 复用教学方法见 [新项目启动模板](docs/TEACHING-TEMPLATE.md)。
 - 每次换对话，先读 [项目指令](AGENTS.md)、[学习路线](docs/ROADMAP.md) 和 [最近的 AI 日志](docs/AI-LOG.md)，再检查实际所在分支和未提交的练习。
+
+## 第 2 课 · 用 C++ 客户端联调
+
+在两个 VLab 终端中进入本项目根目录。确认 18888 端口没有其他监听程序。第一个终端执行
+
+```sh
+mkdir -p build
+g++ -std=c++17 -Wall -Wextra -Wpedantic -g src/server.cpp -o build/server
+g++ -std=c++17 -Wall -Wextra -Wpedantic -g src/client.cpp -o build/client
+./build/server
+```
+
+第二个终端执行 `./build/client`。服务器输出 conn_fd 和 client_port，客户端立即输出 connected fd。两个进程各自管理 fd，编号可以重复。可在第三个终端执行 `ss -tn 'sport = :18888 or dport = :18888'` 核对双方端口。
+
+先在客户端按回车，再在服务端按回车。此时再次启动客户端，预期提示连接被拒绝。紧接着运行 `echo $?` 应看到退出码 1。
 
 ## 第 1 课实验
 

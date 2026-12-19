@@ -42,3 +42,16 @@
 - 用 g++ -std=c++17 -Wall -Wextra -Wpedantic -g src/server.cpp -o build/server 编译。以 LC_ALL=C timeout 12s python3 - 临时启动程序和两条回环连接，通过 ss -H -ltn 'sport = :18888'、/proc/<pid>/fd 与管道读取核对。首个客户端使用端口 41164，服务端在回车前打印匹配的端口和 conn_fd=4，listen_fd=3 保持有效。第二个连接入队，Recv-Q 从 0 变 1，进程仍有两个 Socket。
 - 验证端口占用返回 1。只在另一个测试子进程限制 RLIMIT_NOFILE 为 4，触发 accept 的 Too many open files，返回 1 并释放监听端。正常退出后无监听，新连接被拒绝。未改变系统配置。
 - 审查及集成步骤为 git add -- src/server.cpp README.md docs/AI-LOG.md、git diff --cached --check、git diff --cached、git commit、git diff main...HEAD、git switch main、git merge --no-ff feat/server-listen，使用临时 Codex 署名。下次核对合并与复测结果，准备开发 B 客户端练习。
+
+## 2026-12-19 · 第 2 课客户端起步 · feat/client-connect · 开发 B
+
+- 上一课服务端接入提交 dcd266c 合入 main 得到 7b7e180，合并后复测接入、队列、错误处理和退出均通过。本课 Git 和 GitHub 操作由用户完成。AI 只读核对分支文件，当前分支和 main 均指向 23915f7，尚无远端。
+- 用户已建客户端分支。AI 新增 src/client.cpp，在 socket 后用 htons 和 inet_pton 准备目标地址，留下 connect 与收尾练习。追加本日志。用 ss -H -ltn 检查到 18888 已有监听，未连接或停止该程序。
+- 运行 mkdir -p build、g++ -std=c++17 -Wall -Wextra -Wpedantic -g src/client.cpp -o build/client 和 ./build/client。编译无警告，按预期打印 TODO 并返回 2。此结果只验证骨架，没有进行网络联调。
+- 下次先检查用户补写的 connect，验证连接成功、无监听时失败和资源清理，再指导用户提交、推送分支、通过 GitHub PR 合并和同步。
+
+## 2026-12-19 · 第 2 课客户端接入 · feat/client-connect · 开发 B
+
+- 用户在 src/client.cpp 完成 connect、错误处理、等待回车和关闭 fd。AI 先运行用户版本，确认管道中成功提示直到输入回车才出现。保留连接逻辑，为输出增加换行和 std::fflush(stdout)，统一格式。更新 README.md 和本日志。
+- 分别使用 g++ -std=c++17 -Wall -Wextra -Wpedantic -g 编译 src/server.cpp 和 src/client.cpp 到 build/。两次使用 LC_ALL=C timeout 12s python3 - 启动两个实际进程，配合 ss 和 /proc/<pid>/fd 观察。修正后测试中服务端 listen_fd=3、conn_fd=4，客户端 fd=3，客户端本地端口 47274 与服务端记录一致。回车前已读到客户端提示，两端正常退出码均为 0。服务端启动前和停止后均验证连接被拒绝、客户端退出码 1。
+- 本次未执行 Git 操作。用户反馈 GitHub SSH 公钥认证失败。只检查了 SSH 公钥文件名、拟用路径和配置文件是否存在。后续由用户完成身份配置、提交、推送和 PR。
